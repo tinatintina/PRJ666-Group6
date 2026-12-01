@@ -268,25 +268,25 @@ function AddTransactionPage({
             setSaving(true);
 
             await onSave({
-            type,
-            amount: Number(amount),
+                type,
+                amount: Number(amount),
 
-            currency: entryCurrency,
+                currency: entryCurrency,
 
-            categoryId:
-                categoryId === "other"
-                    ? null
-                    : Number(categoryId),
+                categoryId:
+                    categoryId === "other"
+                        ? null
+                        : Number(categoryId),
 
-            customCategory:
-                categoryId === "other"
-                    ? customCategory.trim()
-                    : "",
+                customCategory:
+                    categoryId === "other"
+                        ? customCategory.trim()
+                        : "",
 
-            description:
-                description.trim(),
+                description:
+                    description.trim(),
 
-            date,
+                date,
             });
         } catch (error) {
             setSubmitError(
@@ -402,50 +402,50 @@ function AddTransactionPage({
                         </label>
 
                         <div className="amount-row">
-                        <input
-                            id="amount"
-                            type="number"
-                            inputMode="decimal"
-                            placeholder="0.00"
-                            min="0.01"
-                            max={MAX_AMOUNT}
-                            step="0.01"
-                            value={amount}
-                            onChange={(
-                                event
-                            ) => {
-                                setAmount(
-                                    event.target
-                                        .value
-                                );
-                                clearError("amount");
-                            }}
-                            required
-                            {...errorProps("amount")}
-                        />
+                            <input
+                                id="amount"
+                                type="number"
+                                inputMode="decimal"
+                                placeholder="0.00"
+                                min="0.01"
+                                max={MAX_AMOUNT}
+                                step="0.01"
+                                value={amount}
+                                onChange={(
+                                    event
+                                ) => {
+                                    setAmount(
+                                        event.target
+                                            .value
+                                    );
+                                    clearError("amount");
+                                }}
+                                required
+                                {...errorProps("amount")}
+                            />
 
-                        <select
-                            id="currency"
-                            className="currency-select"
-                            aria-label="Currency"
-                            value={entryCurrency}
-                            onChange={(event) =>
-                                setEntryCurrency(
-                                    event.target.value
-                                )
-                            }
-                        >
-                            {CURRENCIES.map(
-                                (code) => (
-                                    <option
-                                        key={code}
-                                        value={code}
-                                    >
-                                        {code}
-                                    </option>
-                                )
-                            )}
-                        </select>
+                            <select
+                                id="currency"
+                                className="currency-select"
+                                aria-label="Currency"
+                                value={entryCurrency}
+                                onChange={(event) =>
+                                    setEntryCurrency(
+                                        event.target.value
+                                    )
+                                }
+                            >
+                                {CURRENCIES.map(
+                                    (code) => (
+                                        <option
+                                            key={code}
+                                            value={code}
+                                        >
+                                            {code}
+                                        </option>
+                                    )
+                                )}
+                            </select>
                         </div>
 
                         {renderError("amount")}
@@ -517,7 +517,7 @@ function AddTransactionPage({
 
                             {!loadingCategories && (
                                 <option value="other">
-                                    Other
+                                    Create New Category
                                 </option>
                             )}
                         </select>
@@ -526,7 +526,6 @@ function AddTransactionPage({
                             "other" && (
                                 <input
                                     id="customCategory"
-                                    className="custom-category-input"
                                     type="text"
                                     value={
                                         customCategory
@@ -657,4 +656,4 @@ function AddTransactionPage({
     );
 }
 
-export default AddTransactionPage;
+export default AddTransactionPage;

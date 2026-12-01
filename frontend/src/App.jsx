@@ -451,6 +451,7 @@ function App() {
             currentUser?.userId
           }
           currency={userCurrency}
+          onOpenProfile={() => setCurrentPage("profile")}
           onAddTransaction={() =>
             setCurrentPage(
               "add-transaction"
@@ -782,4 +783,4 @@ function App() {
   );
 }
 
-export default App;
+export default App;

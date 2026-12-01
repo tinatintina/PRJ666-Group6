@@ -331,6 +331,7 @@
     outline: 2px solid var(--color-accent);
     outline-offset: -4px;
 }
+
 /* Amount in original currency + converted amount */
 
 .transaction-amount-group {
@@ -495,5 +496,39 @@ div.empty-message p {
     .toolbar-actions .add-transaction-toolbar-button {
         width: 100%;
         justify-content: center;
+    }
+}
+
+/* Month, year, and category filters */
+.transactions-toolbar .transaction-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.transactions-toolbar .transaction-filters select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-small);
+    background: var(--color-background);
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.transactions-toolbar .transaction-filters select:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    .transactions-toolbar .transaction-filters {
+        grid-template-columns: 1fr;
+        gap: 8px;
     }
 }
