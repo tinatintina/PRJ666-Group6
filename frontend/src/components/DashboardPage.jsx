@@ -161,7 +161,7 @@ function DashboardPage({
     const currentBudget =
         budgets.find(
             (budget) =>
-                budget.month ===
+                String(budget.month ?? "").slice(0, 7) ===
                 currentMonth
         );
 
@@ -285,16 +285,16 @@ function DashboardPage({
 
                 <div className="dashboard-summary">
                     <article className="summary-card">
-                        <p>Total Income</p>
-                        <h2 className="income-value">
-                            +{formatMoney(totalIncome, currency)}
+                        <p>Total Expenses</p>
+                        <h2 className="expense-value">
+                            -{formatMoney(totalExpenses, currency)}
                         </h2>
                     </article>
 
                     <article className="summary-card">
-                        <p>Total Expenses</p>
-                        <h2 className="expense-value">
-                            -{formatMoney(totalExpenses, currency)}
+                        <p>Monthly Budget</p>
+                        <h2>
+                            {currentBudget ? formatMoney(monthlyBudget, currency) : "Not set"}
                         </h2>
                     </article>
 
@@ -317,6 +317,13 @@ function DashboardPage({
                                 }}
                             />
                         </div>
+                    </article>
+
+                    <article className="summary-card">
+                        <p>Total Income</p>
+                        <h2 className="income-value">
+                            +{formatMoney(totalIncome, currency)}
+                        </h2>
                     </article>
                 </div>
 
@@ -447,4 +454,4 @@ function DashboardPage({
     );
 }
 
-export default DashboardPage;
+export default DashboardPage;

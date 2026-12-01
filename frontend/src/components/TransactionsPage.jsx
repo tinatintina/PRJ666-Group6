@@ -1,21 +1,30 @@
 import { useEffect, useState } from "react";
 import "./TransactionsPage.css";
-import { PageHeaderIcon } from "./NavIcon";
+import { NavIcon } from "./NavIcon";
 import {
     formatMoney,
     getDisplayAmount,
     isForeignAmount,
 } from "../utils/currency";
 
+const months = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+];
+
 function TransactionsPage({
     userId,
     currency = "CAD",
     onAddTransaction,
+    onOpenProfile,
 }) {
     const [transactions, setTransactions] =
         useState([]);
     const [search, setSearch] = useState("");
     const [filter, setFilter] = useState("all");
+    const [selectedMonth, setSelectedMonth] = useState("");
+    const [selectedYear, setSelectedYear] = useState("");
+    const [selectedCategory, setSelectedCategory] = useState("");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
@@ -50,7 +59,7 @@ function TransactionsPage({
             if (!response.ok) {
                 throw new Error(
                     data.message ||
-                        "Could not delete transaction."
+                    "Could not delete transaction."
                 );
             }
 
@@ -102,7 +111,7 @@ function TransactionsPage({
                 if (!response.ok) {
                     throw new Error(
                         data.message ||
-                            "Could not load transactions."
+                        "Could not load transactions."
                     );
                 }
 
@@ -152,39 +161,29 @@ function TransactionsPage({
         );
     }
 
-    const filteredTransactions =
-        transactions.filter(
-            (transaction) => {
-                const category =
-                    transaction.category_name ||
-                    "";
+    const years = [...new Set(
+        transactions
+            .map((transaction) => (transaction.transaction_date ?? "").slice(0, 4))
+            .filter((year) => /^\d{4}$/.test(year))
+    )].sort((a, b) => Number(b) - Number(a));
 
-                const description =
-                    transaction.description || "";
+    const categoryNames = [...new Set(
+        transactions.map((transaction) => transaction.category_name).filter(Boolean)
+    )].sort((a, b) => a.localeCompare(b));
 
-                const matchesSearch =
-                    category
-                        .toLowerCase()
-                        .includes(
-                            search.toLowerCase()
-                        ) ||
-                    description
-                        .toLowerCase()
-                        .includes(
-                            search.toLowerCase()
-                        );
+    const searchTerm = search.trim().toLowerCase();
+    const filteredTransactions = transactions.filter((transaction) => {
+        const date = transaction.transaction_date ?? "";
+        const description = transaction.description ?? "";
 
-                const matchesFilter =
-                    filter === "all" ||
-                    transaction.transaction_type.toLowerCase() ===
-                        filter;
-
-                return (
-                    matchesSearch &&
-                    matchesFilter
-                );
-            }
+        return (
+            description.toLowerCase().includes(searchTerm) &&
+            (filter === "all" || transaction.transaction_type.toLowerCase() === filter) &&
+            (!selectedMonth || date.slice(5, 7) === selectedMonth) &&
+            (!selectedYear || date.slice(0, 4) === selectedYear) &&
+            (!selectedCategory || transaction.category_name === selectedCategory)
         );
+    });
 
     return (
         <div className="transactions-page">
@@ -202,7 +201,14 @@ function TransactionsPage({
                     </p>
                 </div>
 
-                <PageHeaderIcon name="transactions" />
+                <button
+                    type="button"
+                    className="page-header-icon"
+                    onClick={onOpenProfile}
+                    aria-label="Open profile"
+                >
+                    <NavIcon name="profile" />
+                </button>
             </header>
 
             <main className="transactions-content">
@@ -215,7 +221,8 @@ function TransactionsPage({
 
                             <input
                                 type="search"
-                                placeholder="Search transactions..."
+                                placeholder="Search descriptions..."
+                                aria-label="Search descriptions"
                                 value={search}
                                 onChange={(event) =>
                                     setSearch(
@@ -225,52 +232,89 @@ function TransactionsPage({
                             />
                         </div>
 
-                        <div className="toolbar-actions">
-                        <div className="filter-buttons">
-                            {[
-                                "all",
-                                "income",
-                                "expense",
-                            ].map(
-                                (option) => (
-                                    <button
-                                        key={
-                                            option
-                                        }
-                                        type="button"
-                                        className={
-                                            filter ===
-                                            option
-                                                ? "active-filter"
-                                                : ""
-                                        }
-                                        onClick={() =>
-                                            setFilter(
-                                                option
-                                            )
-                                        }
-                                    >
-                                        {option
-                                            .charAt(
-                                                0
-                                            )
-                                            .toUpperCase() +
-                                            option.slice(
-                                                1
-                                            )}
-                                    </button>
-                                )
-                            )}
+                        <div className="transaction-filters">
+                            <select
+                                aria-label="Filter by month"
+                                value={selectedMonth}
+                                onChange={(event) => setSelectedMonth(event.target.value)}
+                            >
+                                <option value="">All months</option>
+                                {months.map((month, index) => (
+                                    <option key={month} value={String(index + 1).padStart(2, "0")}>
+                                        {month}
+                                    </option>
+                                ))}
+                            </select>
+
+                            <select
+                                aria-label="Filter by year"
+                                value={selectedYear}
+                                onChange={(event) => setSelectedYear(event.target.value)}
+                            >
+                                <option value="">All years</option>
+                                {years.map((year) => (
+                                    <option key={year} value={year}>{year}</option>
+                                ))}
+                            </select>
+
+                            <select
+                                aria-label="Filter by category"
+                                value={selectedCategory}
+                                onChange={(event) => setSelectedCategory(event.target.value)}
+                            >
+                                <option value="">All categories</option>
+                                {categoryNames.map((category) => (
+                                    <option key={category} value={category}>{category}</option>
+                                ))}
+                            </select>
                         </div>
 
-                        <button
-                            type="button"
-                            className="add-transaction-toolbar-button"
-                            onClick={onAddTransaction}
-                        >
-                            <span aria-hidden="true">+</span>
-                            Add Transaction
-                        </button>
+                        <div className="toolbar-actions">
+                            <div className="filter-buttons">
+                                {[
+                                    "all",
+                                    "income",
+                                    "expense",
+                                ].map(
+                                    (option) => (
+                                        <button
+                                            key={
+                                                option
+                                            }
+                                            type="button"
+                                            className={
+                                                filter ===
+                                                    option
+                                                    ? "active-filter"
+                                                    : ""
+                                            }
+                                            onClick={() =>
+                                                setFilter(
+                                                    option
+                                                )
+                                            }
+                                        >
+                                            {option
+                                                .charAt(
+                                                    0
+                                                )
+                                                .toUpperCase() +
+                                                option.slice(
+                                                    1
+                                                )}
+                                        </button>
+                                    )
+                                )}
+                            </div>
+
+                            <button
+                                type="button"
+                                className="add-transaction-toolbar-button"
+                                onClick={onAddTransaction}
+                            >
+                                <span aria-hidden="true">+</span>
+                                Add Transaction
+                            </button>
                         </div>
                     </div>
 
@@ -279,7 +323,7 @@ function TransactionsPage({
                             className={`delete-message delete-message-${deleteMessage.type}`}
                             role={
                                 deleteMessage.type ===
-                                "error"
+                                    "error"
                                     ? "alert"
                                     : "status"
                             }
@@ -298,7 +342,7 @@ function TransactionsPage({
                                 {error}
                             </p>
                         ) : filteredTransactions.length >
-                          0 ? (
+                            0 ? (
                             filteredTransactions.map(
                                 (
                                     transaction
@@ -318,7 +362,7 @@ function TransactionsPage({
                                                 aria-hidden="true"
                                             >
                                                 {type ===
-                                                "income"
+                                                    "income"
                                                     ? "↓"
                                                     : "↑"}
                                             </div>
@@ -342,13 +386,13 @@ function TransactionsPage({
                                                     className={`transaction-amount ${type}`}
                                                 >
                                                     {type ===
-                                                    "income"
+                                                        "income"
                                                         ? "+"
                                                         : "-"}
                                                     {formatMoney(
                                                         transaction.amount,
                                                         transaction.currency ||
-                                                            currency
+                                                        currency
                                                     )}
                                                 </p>
 
@@ -356,28 +400,28 @@ function TransactionsPage({
                                                     transaction,
                                                     currency
                                                 ) && (
-                                                    <p className="transaction-converted">
-                                                        ≈{" "}
-                                                        {formatMoney(
-                                                            getDisplayAmount(
-                                                                transaction
-                                                            ),
-                                                            currency
-                                                        )}
-                                                    </p>
-                                                )}
+                                                        <p className="transaction-converted">
+                                                            ≈{" "}
+                                                            {formatMoney(
+                                                                getDisplayAmount(
+                                                                    transaction
+                                                                ),
+                                                                currency
+                                                            )}
+                                                        </p>
+                                                    )}
                                             </div>
 
                                             <div
                                                 className={
                                                     confirmDeleteId ===
-                                                    transaction.transaction_id
+                                                        transaction.transaction_id
                                                         ? "transaction-actions confirming"
                                                         : "transaction-actions"
                                                 }
                                             >
                                                 {confirmDeleteId ===
-                                                transaction.transaction_id ? (
+                                                    transaction.transaction_id ? (
                                                     <>
                                                         <span className="delete-confirm-text">
                                                             Delete?
@@ -413,7 +457,7 @@ function TransactionsPage({
                                                             }
                                                         >
                                                             {deletingId ===
-                                                            transaction.transaction_id
+                                                                transaction.transaction_id
                                                                 ? "Deleting..."
                                                                 : "Yes, delete"}
                                                         </button>
@@ -422,9 +466,8 @@ function TransactionsPage({
                                                     <button
                                                         type="button"
                                                         className="delete-transaction-button"
-                                                        aria-label={`Delete ${
-                                                            transaction.category_name
-                                                        } transaction`}
+                                                        aria-label={`Delete ${transaction.category_name
+                                                            } transaction`}
                                                         title="Delete transaction"
                                                         onClick={() => {
                                                             setDeleteMessage(
@@ -470,4 +513,4 @@ function TransactionsPage({
     );
 }
 
-export default TransactionsPage;
+export default TransactionsPage;
